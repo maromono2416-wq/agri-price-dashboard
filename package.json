@@ -1,0 +1,13 @@
+{
+  "name": "agri-price-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "서울·경기권 배추·무 가격 추이 대시보드 (로컬 실행)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

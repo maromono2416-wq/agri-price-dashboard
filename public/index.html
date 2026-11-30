@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울·경기권 배추·무 가격 추이</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="box" aria-label="조회 조건">
+    <h1>서울·경기권 배추·무 가격 추이</h1>
+    <form id="form" class="grid" novalidate>
+      <div>
+        <label for="region">지역명</label>
+        <select id="region">
+          <option value="1101">서울 (1101)</option>
+          <option value="3100">경기 (3100)</option>
+          <option value="3111">수원 (3111)</option>
+          <option value="3112">성남 (3112)</option>
+          <option value="3113">의정부 (3113)</option>
+          <option value="3138">고양 (3138)</option>
+          <option value="3145">용인 (3145)</option>
+        </select>
+      </div>
+      <div><label for="start">시작일</label><input type="date" id="start"></div>
+      <div><label for="end">종료일</label><input type="date" id="end"></div>
+      <div><button type="submit" id="go" class="primary">조회</button></div>
+    </form>
+    <div class="keyrow">
+      <label for="key">API 인증키</label>
+      <input type="password" id="key" autocomplete="off" placeholder="공공데이터포털 인증키 (Encoding·Decoding 모두 가능)">
+      <span id="keyhint" class="hint">이 탭을 닫으면 삭제됩니다. 서버에 저장하지 않습니다.</span>
+    </div>
+    <div id="vmsg" class="err" role="alert"></div>
+    <div class="toolbar">
+      <div class="seg" id="items" role="group" aria-label="품목 선택">
+        <span class="hint">품목</span>
+        <button type="button" data-i="all" class="on">전체</button>
+        <button type="button" data-i="배추">배추</button>
+        <button type="button" data-i="무">무</button>
+      </div>
+      <button type="button" id="dl">엑셀 다운로드 (차트 포함)</button>
+    </div>
+    <div id="dmsg" class="hint" role="status"></div>
+  </section>
+
+  <div id="main"></div>
+
+  <p class="source">
+    데이터 출처: 공공데이터포털, 한국농수산식품유통공사 지역별 품목별 도,소매 가격정보
+    (<a href="https://www.data.go.kr/data/15156062/openapi.do" target="_blank" rel="noopener">data.go.kr/data/15156062</a>).
+    조사일 기준 일별 평균가격이며, 조사가 없는 날은 표시되지 않습니다.
+  </p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
