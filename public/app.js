@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const PALETTE = ['#378ADD', '#D85A30', '#1D9E75', '#7F77DD', '#BA7517', '#D4537E', '#639922', '#888780'];
 
-const state = { rows: [], item: 'all', status: 'idle', ctl: null, charts: [], tableLimit: 50, query: null };
+const state = { mode: 'server', rows: [], item: 'all', status: 'idle', ctl: null, charts: [], tableLimit: 50, query: null };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const won = (n) => (n == null ? '-' : n.toLocaleString('ko-KR') + '원');
@@ -18,9 +18,14 @@ function init() {
   $('end').value = isoOf(today);
   $('start').value = isoOf(from);
   try { $('key').value = sessionStorage.getItem('apiKey') || ''; } catch { /* 저장소 사용 불가 */ }
-  fetch('/api/config').then((r) => r.json()).then((c) => {
+  // 서버(로컬 server.js / Cloudflare)가 있으면 서버 경유, 없으면(GitHub Pages) 브라우저에서 직접 호출
+  fetch('api/config').then((r) => (r.ok ? r.json() : Promise.reject())).then((c) => {
+    state.mode = 'server';
     if (c.hasServerKey) $('keyhint').textContent = '서버(.env)에 인증키가 설정되어 있어 비워 두어도 됩니다.';
-  }).catch(() => {});
+  }).catch(() => {
+    state.mode = 'static';
+    $('keyhint').textContent = '인증키는 이 브라우저에서 공공데이터포털로 직접 전송되며, 이 탭을 닫으면 삭제됩니다.';
+  });
   render();
 }
 
@@ -153,12 +158,17 @@ async function query() {
   state.query = { sgg: regionSel.value, region: regionSel.selectedOptions[0].text.replace(/\s*\(.*\)/, ''), start, end };
   render();
   try {
-    const res = await fetch(`/api/price?sgg=${state.query.sgg}&start=${ymd(start)}&end=${ymd(end)}`, {
-      headers: key ? { 'x-api-key': key } : {}, signal: ctl.signal,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `요청에 실패했습니다 (HTTP ${res.status})`);
-    state.rows = data.rows || [];
+    if (state.mode === 'static') {
+      const { getPrices } = await import('./lib/price.js');
+      state.rows = await getPrices({ key, sgg: state.query.sgg, start: ymd(start), end: ymd(end), signal: ctl.signal });
+    } else {
+      const res = await fetch(`api/price?sgg=${state.query.sgg}&start=${ymd(start)}&end=${ymd(end)}`, {
+        headers: key ? { 'x-api-key': key } : {}, signal: ctl.signal,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `요청에 실패했습니다 (HTTP ${res.status})`);
+      state.rows = data.rows || [];
+    }
     state.status = 'ok';
     state.query.at = new Date();
   } catch (e) {

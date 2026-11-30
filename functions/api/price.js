@@ -1,6 +1,6 @@
-// Cloudflare Pages Function: GET /api/price
+﻿// Cloudflare Pages Function: GET /api/price
 // 인증키는 Cloudflare 환경 변수(시크릿) DATA_GO_KR_KEY 를 쓴다. 화면에서 입력한 키(x-api-key)가 있으면 그것이 우선.
-import { getPrices, ApiError } from '../../lib/price.js';
+import { getPrices, ApiError } from '../../public/lib/price.js';
 
 const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const reply = (status, obj) => new Response(JSON.stringify(obj), { status, headers });

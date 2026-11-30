@@ -1,8 +1,8 @@
-import http from 'node:http';
+﻿import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getPrices, ApiError } from './lib/price.js';
+import { getPrices, ApiError } from './public/lib/price.js';
 
 // 로컬 실행용 서버. 배포(Cloudflare Pages)에서는 functions/api/* 가 같은 일을 한다.
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
