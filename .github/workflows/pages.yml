@@ -22,6 +22,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Inject API key from secret (practice setup, key becomes visible in the deployed site)
+        env:
+          KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: node -e "require('fs').writeFileSync('public/config.js','window.APP_CONFIG='+JSON.stringify({key:process.env.KEY||''})+';')"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

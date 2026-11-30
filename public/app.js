@@ -24,7 +24,9 @@ function init() {
     if (c.hasServerKey) $('keyhint').textContent = '서버(.env)에 인증키가 설정되어 있어 비워 두어도 됩니다.';
   }).catch(() => {
     state.mode = 'static';
-    $('keyhint').textContent = '인증키는 이 브라우저에서 공공데이터포털로 직접 전송되며, 이 탭을 닫으면 삭제됩니다.';
+    $('keyhint').textContent = window.APP_CONFIG?.key
+      ? '배포 설정의 인증키를 사용하므로 비워 두어도 됩니다. 직접 입력하면 입력한 키가 우선합니다.'
+      : '인증키는 이 브라우저에서 공공데이터포털로 직접 전송되며, 이 탭을 닫으면 삭제됩니다.';
   });
   render();
 }
@@ -160,7 +162,7 @@ async function query() {
   try {
     if (state.mode === 'static') {
       const { getPrices } = await import('./lib/price.js');
-      state.rows = await getPrices({ key, sgg: state.query.sgg, start: ymd(start), end: ymd(end), signal: ctl.signal });
+      state.rows = await getPrices({ key: key || window.APP_CONFIG?.key || '', sgg: state.query.sgg, start: ymd(start), end: ymd(end), signal: ctl.signal });
     } else {
       const res = await fetch(`api/price?sgg=${state.query.sgg}&start=${ymd(start)}&end=${ymd(end)}`, {
         headers: key ? { 'x-api-key': key } : {}, signal: ctl.signal,
